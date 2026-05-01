@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Target 1400 Trainer</title>
+  <style>
+    :root {
+      --bg: #e0e5ec;
+      --orange: #ff8c00;
+      --navy: #1a2a44;
+      --soft-light: #f9fbff;
+      --soft-dark: #b8bec8;
+      --danger: #dc3d4b;
+      --success: #2eaf53;
+      --text: #2a3550;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Inter", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 16px;
+    }
+
+    .app {
+      position: relative;
+      width: min(100%, 480px);
+      min-height: calc(100dvh - 32px);
+      display: flex;
+      flex-direction: column;
+      border-radius: 28px;
+      background: var(--bg);
+      box-shadow:
+        12px 12px 24px var(--soft-dark),
+        -12px -12px 24px var(--soft-light);
+      overflow: hidden;
+      padding: 18px 18px calc(18px + var(--safe-bottom));
+    }
+
+    .quote {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-size: 1rem;
+      color: rgba(26, 42, 68, 0.08);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+      padding: 32px;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 2;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: var(--bg);
+      box-shadow:
+        inset 2px 2px 4px var(--soft-dark),
+        inset -2px -2px 4px var(--soft-light);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .mute-btn {
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--navy);
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow:
+        7px 7px 14px var(--soft-dark),
+        -7px -7px 14px var(--soft-light);
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+
+    .mute-btn:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow:
+        inset 4px 4px 8px var(--soft-dark),
+        inset -4px -4px 8px var(--soft-light);
+    }
+
+    .main {
+      z-index: 2;
+      margin-top: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      padding: 6px;
+    }
+
+    .history-card {
+      border-radius: 16px;
+      background: var(--bg);
+      box-shadow:
+        inset 5px 5px 10px var(--soft-dark),
+        inset -5px -5px 10px var(--soft-light);
+      padding: 10px 12px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .history-title {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+      color: rgba(26, 42, 68, 0.7);
+    }
+
+    .history-meta {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .history-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 3px;
+      font-size: 0.78rem;
+      color: rgba(26, 42, 68, 0.85);
+    }
+
+    .status {
+      min-height: 54px;
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(1.8rem, 7.5vw, 2.7rem);
+      color: var(--navy);
+      letter-spacing: 0.02em;
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .status.success {
+      color: var(--success);
+    }
+
+    .meaning-card,
+    .detail-card {
+      border-radius: 22px;
+      background: var(--bg);
+      box-shadow:
+        inset 7px 7px 14px var(--soft-dark),
+        inset -7px -7px 14px var(--soft-light);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .meaning-label {
+      font-size: 0.82rem;
+      color: rgba(26, 42, 68, 0.72);
+      margin-bottom: 8px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .meaning {
+      font-size: clamp(1.3rem, 5.8vw, 2rem);
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.45;
+    }
+
+    .detail-card {
+      text-align: left;
+      display: none;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .detail-word {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--orange);
+      text-align: center;
+    }
+
+    .detail-en {
+      font-size: 1.04rem;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .detail-jp {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: rgba(26, 42, 68, 0.9);
+    }
+
+    .bottom {
+      z-index: 2;
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 10px;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .choice-btn,
+    .next-btn {
+      border: none;
+      background: var(--bg);
+      border-radius: 16px;
+      color: var(--navy);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow:
+        8px 8px 16px var(--soft-dark),
+        -8px -8px 16px var(--soft-light);
+      transition: transform 90ms ease, box-shadow 90ms ease, color 150ms ease, background 150ms ease;
+    }
+
+    .choice-btn {
+      min-height: 56px;
+      padding: 12px 8px;
+    }
+
+    .choice-btn:active,
+    .next-btn:active {
+      transform: translateY(2px) scale(0.97);
+      box-shadow:
+        inset 6px 6px 12px var(--soft-dark),
+        inset -6px -6px 12px var(--soft-light);
+    }
+
+    .choice-btn.correct {
+      color: #fff;
+      background: var(--success);
+      box-shadow: none;
+    }
+
+    .choice-btn.wrong {
+      color: #fff;
+      background: var(--danger);
+      box-shadow: none;
+    }
+
+    .next-btn {
+      display: none;
+      min-height: 58px;
+      font-size: 1.08rem;
+      color: #fff;
+      background: linear-gradient(145deg, #ff9d26, var(--orange));
+      box-shadow:
+        10px 10px 20px #c37200,
+        -8px -8px 16px #ffd3a3;
+    }
+
+    .next-btn.visible {
+      display: block;
+    }
+
+    .import-btn,
+    .tool-btn {
+      border: none;
+      min-height: 42px;
+      border-radius: 12px;
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: var(--navy);
+      background: var(--bg);
+      box-shadow:
+        6px 6px 12px var(--soft-dark),
+        -6px -6px 12px var(--soft-light);
+      cursor: pointer;
+    }
+
+    .import-btn:active,
+    .tool-btn:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow:
+        inset 4px 4px 8px var(--soft-dark),
+        inset -4px -4px 8px var(--soft-light);
+    }
+
+    @media (max-width: 400px) {
+      .choices {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="quote" id="quote"></div>
+
+    <div class="top">
+      <div class="pill" id="progress">1 / 20</div>
+      <div class="pill" id="streak">Streak 0日</div>
+      <button class="import-btn" id="importBtn">JSON読込</button>
+      <input id="importInput" type="file" accept=".json,application/json" hidden />
+      <button class="tool-btn" id="exportSetupBtn">移行書出</button>
+      <button class="tool-btn" id="importSetupBtn">移行読込</button>
+      <input id="importSetupInput" type="file" accept=".json,application/json" hidden />
+      <button class="tool-btn" id="shareCodeBtn">コード発行</button>
+      <button class="tool-btn" id="applyCodeBtn">コード復元</button>
+      <button class="tool-btn" id="resetBtn">リセット</button>
+      <button class="mute-btn" id="muteBtn" aria-label="mute toggle">🔇</button>
+    </div>
+
+    <main class="main">
+      <div class="status" id="status"></div>
+
+      <section class="history-card">
+        <div class="history-title">ACCURACY HISTORY</div>
+        <div class="history-meta" id="historyMeta">本日 0% (0/0)</div>
+        <ul class="history-list" id="historyList"></ul>
+      </section>
+
+      <section class="meaning-card">
+        <div class="meaning-label">QUESTION</div>
+        <div class="meaning" id="meaning">〜を設立する</div>
+      </section>
+
+      <section class="detail-card" id="detailCard">
+        <div class="detail-word" id="detailWord"></div>
+        <div class="detail-en" id="detailEn"></div>
+        <div class="detail-jp" id="detailJp"></div>
+      </section>
+    </main>
+
+    <div class="bottom">
+      <div class="choices" id="choices"></div>
+      <button class="next-btn" id="nextBtn">Next</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    const defaultVocabData = [
+      { word: "establish", meaning: "〜を設立する", sentence_en: "The company was established in 1990.", sentence_jp: "その会社は1990年に設立された。" },
+      { word: "improve", meaning: "〜を改善する", sentence_en: "I want to improve my English skills.", sentence_jp: "英語力を向上させたい。" },
+      { word: "reduce", meaning: "〜を減らす", sentence_en: "We need to reduce plastic waste.", sentence_jp: "プラスチックごみを減らす必要がある。" },
+      { word: "increase", meaning: "〜を増やす", sentence_en: "They increased production this year.", sentence_jp: "彼らは今年、生産を増やした。" },
+      { word: "consider", meaning: "〜を検討する", sentence_en: "Please consider my proposal.", sentence_jp: "私の提案を検討してください。" },
+      { word: "provide", meaning: "〜を提供する", sentence_en: "The hotel provides free breakfast.", sentence_jp: "そのホテルは無料の朝食を提供する。" },
+      { word: "achieve", meaning: "〜を達成する", sentence_en: "She achieved her goal at last.", sentence_jp: "彼女はついに目標を達成した。" },
+      { word: "require", meaning: "〜を必要とする", sentence_en: "This job requires patience.", sentence_jp: "この仕事には忍耐が必要だ。" },
+      { word: "support", meaning: "〜を支援する", sentence_en: "Her family supports her dream.", sentence_jp: "彼女の家族は彼女の夢を支えている。" },
+      { word: "manage", meaning: "〜を管理する", sentence_en: "He manages a small team.", sentence_jp: "彼は小さなチームを管理している。" },
+      { word: "develop", meaning: "〜を発展させる", sentence_en: "They developed a new app for students.", sentence_jp: "彼らは学生向けに新しいアプリを開発した。" },
+      { word: "discover", meaning: "〜を発見する", sentence_en: "Scientists discovered a new species.", sentence_jp: "科学者たちは新種を発見した。" },
+      { word: "explain", meaning: "〜を説明する", sentence_en: "Can you explain this rule again?", sentence_jp: "このルールをもう一度説明してくれますか。" },
+      { word: "choose", meaning: "〜を選ぶ", sentence_en: "Please choose one answer.", sentence_jp: "答えを1つ選んでください。" },
+      { word: "continue", meaning: "〜を続ける", sentence_en: "She continued studying on the train.", sentence_jp: "彼女は電車の中で勉強を続けた。" },
+      { word: "create", meaning: "〜を作り出す", sentence_en: "We created a better study plan.", sentence_jp: "私たちはより良い学習計画を作った。" },
+      { word: "decide", meaning: "〜を決める", sentence_en: "I decided to wake up early.", sentence_jp: "私は早起きすることに決めた。" },
+      { word: "include", meaning: "〜を含む", sentence_en: "The test includes 20 questions.", sentence_jp: "そのテストには20問が含まれている。" },
+      { word: "imagine", meaning: "〜を想像する", sentence_en: "Imagine your future after success.", sentence_jp: "成功後の自分の未来を想像しなさい。" },
+      { word: "impress", meaning: "〜に感銘を与える", sentence_en: "Her speech impressed everyone.", sentence_jp: "彼女のスピーチは皆に感銘を与えた。" }
+    ];
+    let vocabData = [...defaultVocabData];
+
+    const quotes = [
+      "Small steps every day.",
+      "You are building your future.",
+      "One more word, one more win.",
+      "Effort today, confidence tomorrow."
+    ];
+
+    // Distractors only: shown in choices, not used as questions.
+    const extraChoiceWords = [
+      "maintain", "adapt", "observe", "analyze", "assume", "confirm", "predict", "recover",
+      "expand", "decline", "obtain", "involve", "delay", "avoid", "prefer", "replace",
+      "secure", "disturb", "explore", "identify", "ignore", "mention", "prepare", "admit",
+      "reflect", "combine", "select", "describe", "argue", "succeed", "fail", "compare",
+      "produce", "consume", "invest", "announce", "contain", "depend", "encourage", "prevent",
+      "introduce", "suggest", "recognize", "deliver", "promote", "protect", "request", "respond",
+      "transport", "adjust", "determine", "appeal", "contribute", "solve", "measure", "exchange",
+      "repair", "store", "locate", "feature", "arrange", "remind", "affect", "estimate"
+    ];
+
+    const STORAGE_KEYS = {
+      order: "target1400_question_order",
+      orderPos: "target1400_question_order_pos",
+      streak: "target1400_streak",
+      lastStudyDate: "target1400_last_study_date",
+      mute: "target1400_mute",
+      stats: "target1400_daily_stats",
+      customVocab: "target1400_custom_vocab"
+    };
+
+    const state = {
+      currentIndex: 0,
+      questionOrder: [],
+      orderPos: 0,
+      isAnswered: false,
+      isMuted: true,
+      streak: 0,
+      dailyStats: {},
+      recentChoiceWords: []
+    };
+
+    const els = {
+      quote: document.getElementById("quote"),
+      progress: document.getElementById("progress"),
+      streak: document.getElementById("streak"),
+      importBtn: document.getElementById("importBtn"),
+      importInput: document.getElementById("importInput"),
+      exportSetupBtn: document.getElementById("exportSetupBtn"),
+      importSetupBtn: document.getElementById("importSetupBtn"),
+      importSetupInput: document.getElementById("importSetupInput"),
+      shareCodeBtn: document.getElementById("shareCodeBtn"),
+      applyCodeBtn: document.getElementById("applyCodeBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      muteBtn: document.getElementById("muteBtn"),
+      status: document.getElementById("status"),
+      historyMeta: document.getElementById("historyMeta"),
+      historyList: document.getElementById("historyList"),
+      meaning: document.getElementById("meaning"),
+      choices: document.getElementById("choices"),
+      detailCard: document.getElementById("detailCard"),
+      detailWord: document.getElementById("detailWord"),
+      detailEn: document.getElementById("detailEn"),
+      detailJp: document.getElementById("detailJp"),
+      nextBtn: document.getElementById("nextBtn")
+    };
+
+    function isValidVocabItem(item) {
+      if (!item || typeof item !== "object") return false;
+      const keys = ["word", "meaning", "sentence_en", "sentence_jp"];
+      return keys.every((key) => typeof item[key] === "string" && item[key].trim().length > 0);
+    }
+
+    function loadCustomVocab() {
+      const saved = localStorage.getItem(STORAGE_KEYS.customVocab);
+      if (!saved) return;
+      try {
+        const parsed = JSON.parse(saved);
+        if (!Array.isArray(parsed) || parsed.length < 4) return;
+        if (!parsed.every(isValidVocabItem)) return;
+        vocabData = parsed;
+      } catch (err) {
+        console.warn("custom vocab load failed", err);
+      }
+    }
+
+    function saveCustomVocab() {
+      localStorage.setItem(STORAGE_KEYS.customVocab, JSON.stringify(vocabData));
+    }
+
+    function resetLearningProgress({ keepMute = true } = {}) {
+      const muteBefore = state.isMuted;
+      localStorage.removeItem(STORAGE_KEYS.order);
+      localStorage.removeItem(STORAGE_KEYS.orderPos);
+      localStorage.removeItem(STORAGE_KEYS.streak);
+      localStorage.removeItem(STORAGE_KEYS.lastStudyDate);
+      localStorage.removeItem(STORAGE_KEYS.stats);
+
+      state.dailyStats = {};
+      state.recentChoiceWords = [];
+      state.streak = 0;
+      rebuildQuestionOrder();
+      updateStreakByDate();
+      if (keepMute) state.isMuted = muteBefore;
+      saveState();
+      saveDailyStats();
+      renderHistory();
+      renderQuestion();
+    }
+
+    function loadState() {
+      const savedOrder = localStorage.getItem(STORAGE_KEYS.order);
+      if (savedOrder) {
+        try {
+          state.questionOrder = JSON.parse(savedOrder);
+        } catch (err) {
+          state.questionOrder = [];
+        }
+      }
+      const savedPos = Number(localStorage.getItem(STORAGE_KEYS.orderPos));
+      state.orderPos = Number.isInteger(savedPos) ? savedPos : 0;
+      ensureValidQuestionOrder();
+
+      const savedStreak = Number(localStorage.getItem(STORAGE_KEYS.streak));
+      state.streak = Number.isInteger(savedStreak) && savedStreak >= 0 ? savedStreak : 0;
+
+      const savedMute = localStorage.getItem(STORAGE_KEYS.mute);
+      state.isMuted = savedMute === null ? true : savedMute === "true";
+
+      loadDailyStats();
+      updateStreakByDate();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.order, JSON.stringify(state.questionOrder));
+      localStorage.setItem(STORAGE_KEYS.orderPos, String(state.orderPos));
+      localStorage.setItem(STORAGE_KEYS.streak, String(state.streak));
+      localStorage.setItem(STORAGE_KEYS.mute, String(state.isMuted));
+    }
+
+    function dayString(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function updateStreakByDate() {
+      const today = dayString();
+      const last = localStorage.getItem(STORAGE_KEYS.lastStudyDate);
+
+      if (!last) {
+        state.streak = 1;
+        localStorage.setItem(STORAGE_KEYS.lastStudyDate, today);
+        return;
+      }
+
+      if (last === today) return;
+
+      const lastDate = new Date(last + "T00:00:00");
+      const todayDate = new Date(today + "T00:00:00");
+      const diffDays = Math.round((todayDate - lastDate) / 86400000);
+
+      if (diffDays === 1) {
+        state.streak += 1;
+      } else if (diffDays > 1) {
+        state.streak = 1;
+      }
+
+      localStorage.setItem(STORAGE_KEYS.lastStudyDate, today);
+    }
+
+    function shuffle(array) {
+      const copied = [...array];
+      for (let i = copied.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copied[i], copied[j]] = [copied[j], copied[i]];
+      }
+      return copied;
+    }
+
+    function rebuildQuestionOrder() {
+      state.questionOrder = shuffle([...Array(vocabData.length).keys()]);
+      state.orderPos = 0;
+      state.currentIndex = state.questionOrder[state.orderPos] ?? 0;
+    }
+
+    function ensureValidQuestionOrder() {
+      const isValidOrder =
+        Array.isArray(state.questionOrder) &&
+        state.questionOrder.length === vocabData.length &&
+        new Set(state.questionOrder).size === vocabData.length &&
+        state.questionOrder.every((n) => Number.isInteger(n) && n >= 0 && n < vocabData.length);
+
+      if (!isValidOrder) {
+        rebuildQuestionOrder();
+        return;
+      }
+
+      if (!Number.isInteger(state.orderPos) || state.orderPos < 0 || state.orderPos >= state.questionOrder.length) {
+        state.orderPos = 0;
+      }
+      state.currentIndex = state.questionOrder[state.orderPos];
+    }
+
+    function loadDailyStats() {
+      const raw = localStorage.getItem(STORAGE_KEYS.stats);
+      if (!raw) {
+        state.dailyStats = {};
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        state.dailyStats = parsed && typeof parsed === "object" ? parsed : {};
+      } catch (err) {
+        state.dailyStats = {};
+      }
+    }
+
+    function saveDailyStats() {
+      localStorage.setItem(STORAGE_KEYS.stats, JSON.stringify(state.dailyStats));
+    }
+
+    function addAttemptStat(isCorrect) {
+      const today = dayString();
+      const entry = state.dailyStats[today] || { attempts: 0, correct: 0 };
+      entry.attempts += 1;
+      if (isCorrect) entry.correct += 1;
+      state.dailyStats[today] = entry;
+      saveDailyStats();
+    }
+
+    function accuracyText(correct, attempts) {
+      if (!attempts) return "0% (0/0)";
+      const pct = Math.round((correct / attempts) * 100);
+      return `${pct}% (${correct}/${attempts})`;
+    }
+
+    function renderHistory() {
+      const today = dayString();
+      const todayEntry = state.dailyStats[today] || { attempts: 0, correct: 0 };
+      els.historyMeta.textContent = `本日 ${accuracyText(todayEntry.correct, todayEntry.attempts)}`;
+
+      const dates = Object.keys(state.dailyStats).sort().reverse().slice(0, 7);
+      els.historyList.innerHTML = "";
+      if (!dates.length) {
+        const li = document.createElement("li");
+        li.textContent = "履歴はまだありません";
+        els.historyList.appendChild(li);
+        return;
+      }
+
+      dates.forEach((date) => {
+        const stat = state.dailyStats[date] || { attempts: 0, correct: 0 };
+        const li = document.createElement("li");
+        li.textContent = `${date}: ${accuracyText(stat.correct, stat.attempts)}`;
+        els.historyList.appendChild(li);
+      });
+    }
+
+    function getCurrentItem() {
+      return vocabData[state.currentIndex % vocabData.length];
+    }
+
+    function buildChoicePool(correctWord) {
+      const questionWords = vocabData.map((item) => item.word);
+      const allWords = [...questionWords, ...extraChoiceWords];
+      const uniqueWords = [...new Set(allWords)];
+      return uniqueWords.filter((word) => word !== correctWord);
+    }
+
+    function pickDistractors(pool, count) {
+      const recentSet = new Set(state.recentChoiceWords);
+      const fresh = shuffle(pool.filter((word) => !recentSet.has(word)));
+      const fallback = shuffle(pool.filter((word) => recentSet.has(word)));
+      return [...fresh, ...fallback].slice(0, count);
+    }
+
+    function pushRecentChoiceWords(words) {
+      state.recentChoiceWords = [...state.recentChoiceWords, ...words].slice(-28);
+    }
+
+    function generateChoices(correctWord) {
+      const pool = buildChoicePool(correctWord);
+      const distractors = pickDistractors(pool, 3);
+      const choices = shuffle([correctWord, ...distractors]);
+      pushRecentChoiceWords(choices);
+      return choices;
+    }
+
+    function playFeedback(type) {
+      if (state.isMuted) {
+        if (navigator.vibrate) navigator.vibrate(type === "correct" ? [18, 50, 18] : [40]);
+        return;
+      }
+
+      const AudioContextRef = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextRef) return;
+
+      const ctx = new AudioContextRef();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = type === "correct" ? 740 : 220;
+      gain.gain.value = 0.05;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + (type === "correct" ? 0.12 : 0.08));
+    }
+
+    function burstConfetti() {
+      if (typeof confetti !== "function") return;
+      confetti({
+        particleCount: 120,
+        spread: 75,
+        origin: { y: 0.55 },
+        colors: ["#FF8C00", "#FFFFFF"]
+      });
+    }
+
+    function setStatus(text, cls) {
+      els.status.textContent = text;
+      els.status.className = "status";
+      if (cls) els.status.classList.add(cls);
+    }
+
+    function renderChoices() {
+      const item = getCurrentItem();
+      const choices = generateChoices(item.word);
+      els.choices.innerHTML = "";
+
+      choices.forEach((word) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = word;
+        btn.addEventListener("click", () => handleChoice(word, btn));
+        els.choices.appendChild(btn);
+      });
+    }
+
+    function showDetails(item) {
+      els.detailWord.textContent = item.word;
+      els.detailEn.textContent = item.sentence_en;
+      els.detailJp.textContent = item.sentence_jp;
+      els.detailCard.style.display = "grid";
+    }
+
+    function hideDetails() {
+      els.detailCard.style.display = "none";
+    }
+
+    function handleChoice(selectedWord, selectedButton) {
+      if (state.isAnswered) return;
+      const item = getCurrentItem();
+      const isCorrect = selectedWord === item.word;
+      addAttemptStat(isCorrect);
+      renderHistory();
+
+      if (!isCorrect) {
+        selectedButton.classList.add("wrong");
+        setStatus(selectedWord, "error");
+        playFeedback("wrong");
+        return;
+      }
+
+      state.isAnswered = true;
+      selectedButton.classList.add("correct");
+      setStatus("OK!", "success");
+      showDetails(item);
+      els.nextBtn.classList.add("visible");
+      playFeedback("correct");
+      burstConfetti();
+    }
+
+    function updateMetaUI() {
+      els.progress.textContent = `${state.orderPos + 1} / ${vocabData.length}`;
+      els.streak.textContent = `Streak ${state.streak}日`;
+      els.muteBtn.textContent = state.isMuted ? "🔇" : "🔊";
+      els.muteBtn.setAttribute("aria-label", state.isMuted ? "unmute" : "mute");
+    }
+
+    function validateImportedData(data) {
+      if (!Array.isArray(data)) return "JSONは配列である必要があります。";
+      if (data.length < 4) return "4件以上の単語データが必要です。";
+      if (!data.every(isValidVocabItem)) {
+        return "各要素は word / meaning / sentence_en / sentence_jp の文字列を含めてください。";
+      }
+      return "";
+    }
+
+    function buildSetupPayload() {
+      return {
+        app: "target1400-trainer",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        vocabData,
+        progress: {
+          questionOrder: state.questionOrder,
+          orderPos: state.orderPos,
+          streak: state.streak,
+          lastStudyDate: localStorage.getItem(STORAGE_KEYS.lastStudyDate),
+          mute: state.isMuted,
+          dailyStats: state.dailyStats,
+          recentChoiceWords: state.recentChoiceWords
+        }
+      };
+    }
+
+    function encodeSetupPayload(payload) {
+      return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    }
+
+    function decodeSetupPayload(code) {
+      return JSON.parse(decodeURIComponent(escape(atob(code))));
+    }
+
+    function exportSetupFile() {
+      const payload = buildSetupPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "target1400-setup.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setStatus("Setup Exported", "success");
+    }
+
+    async function shareSetupCode() {
+      const payload = buildSetupPayload();
+      const code = encodeSetupPayload(payload);
+      const copied = await navigator.clipboard.writeText(code).then(() => true).catch(() => false);
+
+      if (copied) {
+        setStatus("Code Copied", "success");
+        alert("移行コードをコピーしました。Android側で「コード復元」を押して貼り付けてください。");
+        return;
+      }
+
+      // Clipboard API unavailable fallback.
+      prompt("この移行コードをコピーしてAndroidで貼り付けてください。", code);
+      setStatus("Code Ready", "success");
+    }
+
+    function applyImportedProgress(progress) {
+      if (!progress || typeof progress !== "object") return;
+
+      state.questionOrder = Array.isArray(progress.questionOrder) ? progress.questionOrder : [];
+      state.orderPos = Number.isInteger(progress.orderPos) ? progress.orderPos : 0;
+      state.streak = Number.isInteger(progress.streak) && progress.streak >= 0 ? progress.streak : 0;
+      state.isMuted = typeof progress.mute === "boolean" ? progress.mute : true;
+      state.dailyStats = progress.dailyStats && typeof progress.dailyStats === "object" ? progress.dailyStats : {};
+      state.recentChoiceWords = Array.isArray(progress.recentChoiceWords) ? progress.recentChoiceWords.slice(-28) : [];
+
+      if (typeof progress.lastStudyDate === "string" && progress.lastStudyDate) {
+        localStorage.setItem(STORAGE_KEYS.lastStudyDate, progress.lastStudyDate);
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.lastStudyDate);
+      }
+      ensureValidQuestionOrder();
+    }
+
+    async function importSetupFile(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== "object") throw new Error("bad setup");
+        const errMsg = validateImportedData(parsed.vocabData);
+        if (errMsg) {
+          setStatus("Setup Error", "error");
+          alert(`移行ファイルの単語データが不正です: ${errMsg}`);
+          return;
+        }
+
+        vocabData = parsed.vocabData;
+        saveCustomVocab();
+        applyImportedProgress(parsed.progress);
+        saveState();
+        saveDailyStats();
+        renderHistory();
+        renderQuestion();
+        setStatus("Setup Imported", "success");
+      } catch (err) {
+        setStatus("Setup Error", "error");
+        alert("移行ファイルの読み込みに失敗しました。");
+      }
+    }
+
+    function applySetupCode() {
+      const code = prompt("移行コードを貼り付けてください。");
+      if (!code) return;
+      try {
+        const parsed = decodeSetupPayload(code.trim());
+        if (!parsed || typeof parsed !== "object") throw new Error("bad code");
+        const errMsg = validateImportedData(parsed.vocabData);
+        if (errMsg) {
+          setStatus("Code Error", "error");
+          alert(`移行コードの単語データが不正です: ${errMsg}`);
+          return;
+        }
+
+        vocabData = parsed.vocabData;
+        saveCustomVocab();
+        applyImportedProgress(parsed.progress);
+        saveState();
+        saveDailyStats();
+        renderHistory();
+        renderQuestion();
+        setStatus("Code Applied", "success");
+      } catch (err) {
+        setStatus("Code Error", "error");
+        alert("移行コードの読み込みに失敗しました。");
+      }
+    }
+
+    async function importJsonFile(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const errMsg = validateImportedData(parsed);
+        if (errMsg) {
+          setStatus("Import Error", "error");
+          alert(errMsg);
+          return;
+        }
+
+        vocabData = parsed;
+        saveCustomVocab();
+        rebuildQuestionOrder();
+        renderHistory();
+        renderQuestion();
+        setStatus("Imported!", "success");
+      } catch (err) {
+        setStatus("Import Error", "error");
+        alert("JSONの読み込みに失敗しました。形式を確認してください。");
+      }
+    }
+
+    function renderQuestion() {
+      state.isAnswered = false;
+      const item = getCurrentItem();
+      els.meaning.textContent = item.meaning;
+      setStatus("", "");
+      hideDetails();
+      els.nextBtn.classList.remove("visible");
+      renderChoices();
+      updateMetaUI();
+      saveState();
+    }
+
+    function nextQuestion() {
+      state.orderPos += 1;
+      if (state.orderPos >= state.questionOrder.length) {
+        rebuildQuestionOrder();
+      } else {
+        state.currentIndex = state.questionOrder[state.orderPos];
+      }
+      renderQuestion();
+    }
+
+    function toggleMute() {
+      state.isMuted = !state.isMuted;
+      updateMetaUI();
+      saveState();
+    }
+
+    function init() {
+      els.quote.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+      loadCustomVocab();
+      loadState();
+      updateMetaUI();
+      renderHistory();
+      renderQuestion();
+      els.muteBtn.addEventListener("click", toggleMute);
+      els.nextBtn.addEventListener("click", nextQuestion);
+      els.importBtn.addEventListener("click", () => els.importInput.click());
+      els.importInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        importJsonFile(file);
+        e.target.value = "";
+      });
+      els.exportSetupBtn.addEventListener("click", exportSetupFile);
+      els.importSetupBtn.addEventListener("click", () => els.importSetupInput.click());
+      els.importSetupInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        importSetupFile(file);
+        e.target.value = "";
+      });
+      els.shareCodeBtn.addEventListener("click", shareSetupCode);
+      els.applyCodeBtn.addEventListener("click", applySetupCode);
+      els.resetBtn.addEventListener("click", () => {
+        if (!confirm("学習履歴（正解率・進捗・連続日数）をリセットしますか？")) return;
+        resetLearningProgress({ keepMute: true });
+        setStatus("Progress Reset", "success");
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
